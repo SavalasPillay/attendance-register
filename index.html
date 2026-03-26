@@ -26,7 +26,9 @@
   .header h1 { font-family:'DM Serif Display',serif; font-size:clamp(28px,6vw,44px); letter-spacing:-0.5px; }
   .header h1 em { font-style:italic; color:var(--accent); }
   .header p { margin-top:8px; font-size:13px; color:var(--muted); font-weight:300; letter-spacing:.5px; text-transform:uppercase; }
-  .entries-count { display:inline-flex; align-items:center; gap:6px; background:var(--ink); color:var(--paper); font-size:12px; font-weight:500; padding:4px 12px; border-radius:20px; margin-top:12px; }
+  .sync-badge { display:inline-flex; align-items:center; gap:6px; background:#e8f5e9; color:var(--success); font-size:12px; font-weight:600; padding:4px 12px; border-radius:20px; margin-top:12px; border:1px solid #a5d6a7; }
+  .sync-badge .dot { width:7px; height:7px; border-radius:50%; background:var(--success); animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.4} }
   .form-card { background:rgba(255,255,255,0.7); border:1px solid var(--line); border-radius:4px; padding:28px 24px; margin-bottom:20px; backdrop-filter:blur(4px); box-shadow:4px 4px 0 var(--cream); }
   .form-section-title { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:18px; display:flex; align-items:center; gap:10px; }
   .form-section-title::after { content:''; flex:1; height:1px; background:var(--line); }
@@ -46,25 +48,20 @@
   .sig-canvas-wrap { border:1.5px dashed var(--line); border-radius:3px; background:white; position:relative; overflow:hidden; touch-action:none; }
   .sig-canvas-wrap canvas { display:block; width:100%; cursor:crosshair; touch-action:none; }
   .sig-placeholder { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'DM Serif Display',serif; font-style:italic; font-size:16px; color:#ccc; pointer-events:none; }
-  .submit-btn { width:100%; background:var(--ink); color:var(--paper); border:none; border-radius:3px; padding:14px 24px; font-family:'DM Serif Display',serif; font-size:18px; cursor:pointer; transition:all .2s; margin-top:4px; }
-  .submit-btn:hover { background:var(--accent); transform:translateY(-1px); box-shadow:0 4px 12px rgba(200,64,26,.3); }
-  .entries-section { margin-top:32px; }
-  .entries-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px; }
-  .entries-title { font-family:'DM Serif Display',serif; font-size:22px; }
-  .export-btn { background:var(--success); color:white; border:none; border-radius:3px; padding:10px 20px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; display:flex; align-items:center; gap:6px; }
-  .export-btn:hover { filter:brightness(1.1); transform:translateY(-1px); }
-  .export-btn:disabled { opacity:.5; cursor:not-allowed; transform:none; }
-  .entry-card { background:rgba(255,255,255,.8); border:1px solid var(--line); border-radius:4px; padding:16px 20px; margin-bottom:10px; display:grid; grid-template-columns:1fr auto; gap:12px; align-items:start; box-shadow:2px 2px 0 var(--cream); animation:slideIn .3s ease; }
+  .submit-btn { width:100%; background:var(--ink); color:var(--paper); border:none; border-radius:3px; padding:14px 24px; font-family:'DM Serif Display',serif; font-size:18px; cursor:pointer; transition:all .2s; margin-top:4px; display:flex; align-items:center; justify-content:center; gap:10px; }
+  .submit-btn:hover:not(:disabled) { background:var(--accent); transform:translateY(-1px); box-shadow:0 4px 12px rgba(200,64,26,.3); }
+  .submit-btn:disabled { opacity:.6; cursor:not-allowed; }
+  .spinner { width:18px; height:18px; border:2px solid rgba(255,255,255,.3); border-top-color:white; border-radius:50%; animation:spin .7s linear infinite; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+  .success-banner { background:#e8f5e9; border:1px solid #a5d6a7; border-radius:4px; padding:16px 20px; margin-bottom:20px; display:flex; align-items:flex-start; gap:12px; animation:slideIn .3s ease; }
+  .success-banner .icon { font-size:20px; line-height:1; }
+  .success-banner .text strong { display:block; color:var(--success); font-size:14px; margin-bottom:2px; }
+  .success-banner .text span { font-size:12px; color:var(--muted); }
   @keyframes slideIn { from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)} }
-  .entry-name { font-family:'DM Serif Display',serif; font-size:17px; margin-bottom:3px; }
-  .entry-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
-  .entry-sig img { height:48px; max-width:120px; border:1px solid var(--line); border-radius:2px; background:white; object-fit:contain; padding:2px; }
-  .empty-state { text-align:center; padding:40px 20px; color:var(--muted); font-style:italic; font-family:'DM Serif Display',serif; font-size:18px; border:1px dashed var(--line); border-radius:4px; }
+  .error-msg { font-size:11px; color:var(--accent); margin-top:3px; }
+  .submit-error { background:#fdecea; border:1px solid #f5c6c2; border-radius:4px; padding:12px 16px; margin-top:12px; font-size:13px; color:#b71c1c; }
   .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--success); color:white; padding:12px 24px; border-radius:4px; font-size:14px; font-weight:500; z-index:999; transition:transform .3s cubic-bezier(.34,1.56,.64,1); white-space:nowrap; box-shadow:0 4px 20px rgba(0,0,0,.2); }
   .toast.show { transform:translateX(-50%) translateY(0); }
-  .toast.error-toast { background:var(--accent); }
-  .error-msg { font-size:11px; color:var(--accent); margin-top:3px; }
-  .export-note { font-size:11px; color:var(--muted); margin-top:6px; text-align:right; font-style:italic; }
 </style>
 </head>
 <body>
@@ -72,6 +69,7 @@
 <script type="text/babel">
 const { useState, useRef, useEffect, useCallback } = React;
 
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwBHhR1sj6XW7sosCgZzYe1ZKk3Tx9TYVOnFY7gS0_jEy-iOoPwc2Zr876ZtRwyZH7M/exec";
 const DEPARTMENTS = ["Human Resources","Finance","Operations","Marketing","Engineering","Sales","Legal","IT & Systems","Executive","Administration","Other"];
 const PURPOSES = ["Team Meeting","Training & Workshop","Company Event","Client Visit","Onboarding","Health & Safety Briefing","Performance Review","Town Hall","Social Event","Other"];
 
@@ -136,71 +134,14 @@ function SignaturePad({ onSign, clearRef }) {
   );
 }
 
-async function exportToExcel(entries) {
-  const now = new Date().toLocaleString('en-ZA');
-  const dateStr = new Date().toISOString().slice(0,10);
-  let rows = entries.map((e, i) => {
-    const sigCell = e.signature
-      ? `<td style="text-align:center;padding:2px"><img src="${e.signature}" height="55" style="max-width:180px;background:white"/></td>`
-      : `<td style="color:#8a7f72;text-align:center;font-style:italic">No signature</td>`;
-    const bg = i % 2 === 0 ? '#ffffff' : '#f5f0e8';
-    return `<tr style="background:${bg}">
-      <td style="text-align:center;color:#8a7f72">${i+1}</td>
-      <td style="font-weight:600">${e.fullName}</td>
-      <td style="color:#8a7f72">${e.idNumber}</td>
-      <td style="color:#c8401a">${e.email}</td>
-      <td>${e.department}</td>
-      <td>${e.purpose}</td>
-      <td style="text-align:center;color:#8a7f72">${new Date(e.datetime).toLocaleString('en-ZA')}</td>
-      ${sigCell}
-    </tr>`;
-  }).join('');
-
-  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office"
-xmlns:x="urn:schemas-microsoft-com:office:excel"
-xmlns="http://www.w3.org/TR/REC-html40">
-<head><meta charset="UTF-8">
-<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>
-<x:Name>Attendance Register</x:Name>
-<x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions>
-</x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
-<style>
-  body{font-family:Arial,sans-serif;font-size:10pt}
-  table{border-collapse:collapse;width:100%}
-  th,td{border:1px solid #c8b89a;padding:6px 10px;vertical-align:middle}
-  .title-row td{background:#1a1a2e;color:white;font-size:16pt;font-weight:bold;text-align:center;padding:14px}
-  .sub-row td{background:#f5f0e8;color:#8a7f72;font-style:italic;text-align:center;padding:6px}
-  .header-row th{background:#c8401a;color:white;font-weight:bold;text-align:center;border-bottom:3px solid #1a1a2e}
-  .footer-row td{background:#1a1a2e;color:white;font-weight:bold;text-align:right;padding:8px 10px}
-</style>
-</head>
-<body>
-<table>
-  <tr class="title-row"><td colspan="8">ATTENDANCE REGISTER</td></tr>
-  <tr class="sub-row"><td colspan="8">Exported on: ${now} &nbsp;|&nbsp; Total entries: ${entries.length}</td></tr>
-  <tr class="header-row">
-    <th>#</th><th>Full Name</th><th>ID / Employee No.</th><th>Email Address</th>
-    <th>Department</th><th>Purpose / Event</th><th>Date &amp; Time</th><th>Signature</th>
-  </tr>
-  ${rows}
-  <tr class="footer-row"><td colspan="8">Total Entries: ${entries.length}</td></tr>
-</table>
-</body></html>`;
-
-  const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a'); a.href = url;
-  a.download = `Attendance_Register_${dateStr}.xls`; a.click();
-  URL.revokeObjectURL(url);
-}
-
 function App() {
   const [form, setForm] = useState({ fullName:'', idNumber:'', email:'', department:'', purpose:'', datetime:'' });
   const [sig, setSig] = useState(null);
-  const [entries, setEntries] = useState([]);
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(null);
+  const [lastSubmitted, setLastSubmitted] = useState(null);
   const [toast, setToast] = useState(null);
-  const [exporting, setExporting] = useState(false);
   const clearSig = useRef(null);
 
   useEffect(() => {
@@ -209,9 +150,7 @@ function App() {
     setForm(f => ({...f, datetime: local}));
   },[]);
 
-  const showToast = (msg, isError=false) => {
-    setToast({msg, isError}); setTimeout(() => setToast(null), 3200);
-  };
+  const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(null), 3500); };
 
   const validate = () => {
     const e = {};
@@ -225,19 +164,28 @@ function App() {
     setErrors(e); return Object.keys(e).length===0;
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!validate()) return;
-    setEntries(prev => [...prev, {...form, signature:sig, id:Date.now()}]);
-    setForm(f => ({...f, fullName:'', idNumber:'', email:'', department:'', purpose:''}));
-    setSig(null); clearSig.current && clearSig.current();
-    setErrors({}); showToast('✓ Entry recorded successfully');
-  };
-
-  const handleExport = async () => {
-    setExporting(true);
-    try { await exportToExcel(entries); showToast('📊 Excel file downloaded with signatures!'); }
-    catch(err) { showToast('Export failed. Please try again.', true); }
-    setExporting(false);
+    setSubmitting(true); setSubmitError(null);
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, signature: sig })
+      });
+      const submittedName = form.fullName;
+      setLastSubmitted({ name: submittedName, time: new Date().toLocaleTimeString() });
+      const now = new Date();
+      const local = new Date(now - now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+      setForm({ fullName:'', idNumber:'', email:'', department:'', purpose:'', datetime: local });
+      setSig(null); clearSig.current && clearSig.current();
+      setErrors({});
+      showToast('✓ Entry saved to Google Sheets!');
+    } catch(err) {
+      setSubmitError('Could not connect to Google Sheets. Please check your internet connection and try again.');
+    }
+    setSubmitting(false);
   };
 
   const set = (k,v) => setForm(f=>({...f,[k]:v}));
@@ -248,8 +196,18 @@ function App() {
       <div className="header">
         <h1>Attendance <em>Register</em></h1>
         <p>Please complete all fields and sign below</p>
-        {entries.length>0 && <div className="entries-count">● {entries.length} {entries.length===1?'entry':'entries'} recorded</div>}
+        <div className="sync-badge"><span className="dot"></span>Live sync to Google Sheets</div>
       </div>
+
+      {lastSubmitted && (
+        <div className="success-banner">
+          <div className="icon">✅</div>
+          <div className="text">
+            <strong>Entry recorded for {lastSubmitted.name}</strong>
+            <span>Saved to Google Sheets at {lastSubmitted.time} — the next person can now sign in</span>
+          </div>
+        </div>
+      )}
 
       <div className="form-card">
         <div className="form-section-title">Personal Details</div>
@@ -305,40 +263,15 @@ function App() {
         {err('sig')}
       </div>
 
-      <button className="submit-btn" onClick={handleSubmit}>Record Attendance →</button>
+      {submitError && <div className="submit-error">⚠️ {submitError}</div>}
 
-      {entries.length>0 && (
-        <div className="entries-section">
-          <div className="entries-header">
-            <div className="entries-title">Recorded Entries</div>
-            <div>
-              <button className={`export-btn${exporting?' loading':''}`} onClick={handleExport} disabled={exporting}>
-                {exporting ? '⏳ Exporting…' : '↓ Export to Excel (with signatures)'}
-              </button>
-              <div className="export-note">Opens in Excel / LibreOffice Calc</div>
-            </div>
-          </div>
-          {entries.map((e,i)=>(
-            <div className="entry-card" key={e.id}>
-              <div>
-                <div className="entry-name">{e.fullName}</div>
-                <div className="entry-meta">
-                  <span>🪪 {e.idNumber}</span>
-                  <span>📧 {e.email}</span>
-                  <span>🏢 {e.department}</span>
-                  <span>📋 {e.purpose}</span>
-                  <span>🕐 {new Date(e.datetime).toLocaleString('en-ZA')}</span>
-                </div>
-              </div>
-              <div className="entry-sig">
-                {e.signature && <img src={e.signature} alt="signature"/>}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      <button className="submit-btn" onClick={handleSubmit} disabled={submitting}>
+        {submitting
+          ? <><div className="spinner"></div>Saving to Google Sheets…</>
+          : 'Record Attendance →'}
+      </button>
 
-      {toast && <div className={`toast show${toast.isError?' error-toast':''}`}>{toast.msg}</div>}
+      {toast && <div className="toast show">{toast}</div>}
     </div>
   );
 }
