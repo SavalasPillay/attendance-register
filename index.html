@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance Register</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e; --paper: #f5f0e8; --cream: #ede8dc;
+    --accent: #c8401a; --accent-light: #e8d5ce; --line: #c8b89a;
+    --muted: #8a7f72; --success: #2d6a4f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--paper); font-family: 'DM Sans', sans-serif; color: var(--ink); min-height: 100vh;
+    background-image: repeating-linear-gradient(0deg, transparent, transparent 27px, var(--line) 27px, var(--line) 28px);
+    background-attachment: fixed;
+  }
+  .wrapper { max-width: 720px; margin: 0 auto; padding: 20px 16px 60px; }
+  .header { text-align: center; padding: 32px 0 28px; border-bottom: 2px solid var(--ink); margin-bottom: 32px; }
+  .header::before { content:''; display:block; width:60px; height:3px; background:var(--accent); margin:0 auto 16px; }
+  .header h1 { font-family:'DM Serif Display',serif; font-size:clamp(28px,6vw,44px); letter-spacing:-0.5px; }
+  .header h1 em { font-style:italic; color:var(--accent); }
+  .header p { margin-top:8px; font-size:13px; color:var(--muted); font-weight:300; letter-spacing:.5px; text-transform:uppercase; }
+  .entries-count { display:inline-flex; align-items:center; gap:6px; background:var(--ink); color:var(--paper); font-size:12px; font-weight:500; padding:4px 12px; border-radius:20px; margin-top:12px; }
+  .form-card { background:rgba(255,255,255,0.7); border:1px solid var(--line); border-radius:4px; padding:28px 24px; margin-bottom:20px; backdrop-filter:blur(4px); box-shadow:4px 4px 0 var(--cream); }
+  .form-section-title { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:18px; display:flex; align-items:center; gap:10px; }
+  .form-section-title::after { content:''; flex:1; height:1px; background:var(--line); }
+  .field-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media(max-width:520px){.field-grid{grid-template-columns:1fr;}}
+  .field-full { grid-column:1/-1; }
+  .field { display:flex; flex-direction:column; gap:5px; }
+  label { font-size:11px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; color:var(--muted); }
+  label span { color:var(--accent); margin-left:2px; }
+  input, select { background:var(--paper); border:1px solid var(--line); border-radius:3px; padding:10px 12px; font-family:'DM Sans',sans-serif; font-size:14px; color:var(--ink); outline:none; transition:border-color .2s,box-shadow .2s; width:100%; -webkit-appearance:none; }
+  input:focus, select:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-light); }
+  select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a7f72' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; padding-right:32px; cursor:pointer; }
+  .sig-label-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+  .sig-label-row label { margin:0; }
+  .clear-btn { background:none; border:1px solid var(--line); border-radius:3px; padding:4px 10px; font-size:11px; font-family:'DM Sans',sans-serif; color:var(--muted); cursor:pointer; transition:all .15s; }
+  .clear-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .sig-canvas-wrap { border:1.5px dashed var(--line); border-radius:3px; background:white; position:relative; overflow:hidden; touch-action:none; }
+  .sig-canvas-wrap canvas { display:block; width:100%; cursor:crosshair; touch-action:none; }
+  .sig-placeholder { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'DM Serif Display',serif; font-style:italic; font-size:16px; color:#ccc; pointer-events:none; }
+  .submit-btn { width:100%; background:var(--ink); color:var(--paper); border:none; border-radius:3px; padding:14px 24px; font-family:'DM Serif Display',serif; font-size:18px; cursor:pointer; transition:all .2s; margin-top:4px; }
+  .submit-btn:hover { background:var(--accent); transform:translateY(-1px); box-shadow:0 4px 12px rgba(200,64,26,.3); }
+  .entries-section { margin-top:32px; }
+  .entries-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px; }
+  .entries-title { font-family:'DM Serif Display',serif; font-size:22px; }
+  .export-btn { background:var(--success); color:white; border:none; border-radius:3px; padding:10px 20px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; display:flex; align-items:center; gap:6px; }
+  .export-btn:hover { filter:brightness(1.1); transform:translateY(-1px); }
+  .export-btn:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+  .entry-card { background:rgba(255,255,255,.8); border:1px solid var(--line); border-radius:4px; padding:16px 20px; margin-bottom:10px; display:grid; grid-template-columns:1fr auto; gap:12px; align-items:start; box-shadow:2px 2px 0 var(--cream); animation:slideIn .3s ease; }
+  @keyframes slideIn { from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)} }
+  .entry-name { font-family:'DM Serif Display',serif; font-size:17px; margin-bottom:3px; }
+  .entry-meta { font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; gap:8px; }
+  .entry-sig img { height:48px; max-width:120px; border:1px solid var(--line); border-radius:2px; background:white; object-fit:contain; padding:2px; }
+  .empty-state { text-align:center; padding:40px 20px; color:var(--muted); font-style:italic; font-family:'DM Serif Display',serif; font-size:18px; border:1px dashed var(--line); border-radius:4px; }
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px); background:var(--success); color:white; padding:12px 24px; border-radius:4px; font-size:14px; font-weight:500; z-index:999; transition:transform .3s cubic-bezier(.34,1.56,.64,1); white-space:nowrap; box-shadow:0 4px 20px rgba(0,0,0,.2); }
+  .toast.show { transform:translateX(-50%) translateY(0); }
+  .toast.error-toast { background:var(--accent); }
+  .error-msg { font-size:11px; color:var(--accent); margin-top:3px; }
+  .export-note { font-size:11px; color:var(--muted); margin-top:6px; text-align:right; font-style:italic; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useRef, useEffect, useCallback } = React;
+
+const DEPARTMENTS = ["Human Resources","Finance","Operations","Marketing","Engineering","Sales","Legal","IT & Systems","Executive","Administration","Other"];
+const PURPOSES = ["Team Meeting","Training & Workshop","Company Event","Client Visit","Onboarding","Health & Safety Briefing","Performance Review","Town Hall","Social Event","Other"];
+
+function SignaturePad({ onSign, clearRef }) {
+  const canvasRef = useRef(null);
+  const drawing = useRef(false);
+  const lastPos = useRef(null);
+  const [isEmpty, setIsEmpty] = useState(true);
+
+  const getPos = (e, canvas) => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = canvas.width / rect.width, sy = canvas.height / rect.height;
+    if (e.touches) return { x:(e.touches[0].clientX-rect.left)*sx, y:(e.touches[0].clientY-rect.top)*sy };
+    return { x:(e.clientX-rect.left)*sx, y:(e.clientY-rect.top)*sy };
+  };
+
+  const start = useCallback((e) => {
+    e.preventDefault(); drawing.current = true;
+    const pos = getPos(e, canvasRef.current); lastPos.current = pos;
+    const ctx = canvasRef.current.getContext('2d');
+    ctx.beginPath(); ctx.arc(pos.x,pos.y,1,0,Math.PI*2);
+    ctx.fillStyle='#1a1a2e'; ctx.fill(); setIsEmpty(false);
+  },[]);
+
+  const move = useCallback((e) => {
+    if (!drawing.current) return; e.preventDefault();
+    const canvas = canvasRef.current; const ctx = canvas.getContext('2d');
+    const pos = getPos(e, canvas);
+    ctx.beginPath(); ctx.moveTo(lastPos.current.x, lastPos.current.y);
+    ctx.lineTo(pos.x, pos.y); ctx.strokeStyle='#1a1a2e'; ctx.lineWidth=2.2;
+    ctx.lineCap='round'; ctx.lineJoin='round'; ctx.stroke(); lastPos.current = pos;
+    onSign && onSign(canvas.toDataURL('image/png'));
+  },[onSign]);
+
+  const end = useCallback(() => { drawing.current = false; },[]);
+
+  const clear = () => {
+    const canvas = canvasRef.current;
+    canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+    setIsEmpty(true); onSign && onSign(null);
+  };
+
+  useEffect(() => { if (clearRef) clearRef.current = clear; });
+  useEffect(() => {
+    const canvas = canvasRef.current; const dpr = window.devicePixelRatio || 1;
+    canvas.width = canvas.offsetWidth * dpr; canvas.height = 130 * dpr;
+  },[]);
+
+  return (
+    <div>
+      <div className="sig-label-row">
+        <label>Signature <span>*</span></label>
+        <button type="button" className="clear-btn" onClick={clear}>Clear</button>
+      </div>
+      <div className="sig-canvas-wrap">
+        <canvas ref={canvasRef} style={{height:130}}
+          onMouseDown={start} onMouseMove={move} onMouseUp={end} onMouseLeave={end}
+          onTouchStart={start} onTouchMove={move} onTouchEnd={end} />
+        {isEmpty && <div className="sig-placeholder">Sign here…</div>}
+      </div>
+    </div>
+  );
+}
+
+async function exportToExcel(entries) {
+  const now = new Date().toLocaleString('en-ZA');
+  const dateStr = new Date().toISOString().slice(0,10);
+  let rows = entries.map((e, i) => {
+    const sigCell = e.signature
+      ? `<td style="text-align:center;padding:2px"><img src="${e.signature}" height="55" style="max-width:180px;background:white"/></td>`
+      : `<td style="color:#8a7f72;text-align:center;font-style:italic">No signature</td>`;
+    const bg = i % 2 === 0 ? '#ffffff' : '#f5f0e8';
+    return `<tr style="background:${bg}">
+      <td style="text-align:center;color:#8a7f72">${i+1}</td>
+      <td style="font-weight:600">${e.fullName}</td>
+      <td style="color:#8a7f72">${e.idNumber}</td>
+      <td style="color:#c8401a">${e.email}</td>
+      <td>${e.department}</td>
+      <td>${e.purpose}</td>
+      <td style="text-align:center;color:#8a7f72">${new Date(e.datetime).toLocaleString('en-ZA')}</td>
+      ${sigCell}
+    </tr>`;
+  }).join('');
+
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office"
+xmlns:x="urn:schemas-microsoft-com:office:excel"
+xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="UTF-8">
+<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet>
+<x:Name>Attendance Register</x:Name>
+<x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions>
+</x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
+<style>
+  body{font-family:Arial,sans-serif;font-size:10pt}
+  table{border-collapse:collapse;width:100%}
+  th,td{border:1px solid #c8b89a;padding:6px 10px;vertical-align:middle}
+  .title-row td{background:#1a1a2e;color:white;font-size:16pt;font-weight:bold;text-align:center;padding:14px}
+  .sub-row td{background:#f5f0e8;color:#8a7f72;font-style:italic;text-align:center;padding:6px}
+  .header-row th{background:#c8401a;color:white;font-weight:bold;text-align:center;border-bottom:3px solid #1a1a2e}
+  .footer-row td{background:#1a1a2e;color:white;font-weight:bold;text-align:right;padding:8px 10px}
+</style>
+</head>
+<body>
+<table>
+  <tr class="title-row"><td colspan="8">ATTENDANCE REGISTER</td></tr>
+  <tr class="sub-row"><td colspan="8">Exported on: ${now} &nbsp;|&nbsp; Total entries: ${entries.length}</td></tr>
+  <tr class="header-row">
+    <th>#</th><th>Full Name</th><th>ID / Employee No.</th><th>Email Address</th>
+    <th>Department</th><th>Purpose / Event</th><th>Date &amp; Time</th><th>Signature</th>
+  </tr>
+  ${rows}
+  <tr class="footer-row"><td colspan="8">Total Entries: ${entries.length}</td></tr>
+</table>
+</body></html>`;
+
+  const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url;
+  a.download = `Attendance_Register_${dateStr}.xls`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function App() {
+  const [form, setForm] = useState({ fullName:'', idNumber:'', email:'', department:'', purpose:'', datetime:'' });
+  const [sig, setSig] = useState(null);
+  const [entries, setEntries] = useState([]);
+  const [errors, setErrors] = useState({});
+  const [toast, setToast] = useState(null);
+  const [exporting, setExporting] = useState(false);
+  const clearSig = useRef(null);
+
+  useEffect(() => {
+    const now = new Date();
+    const local = new Date(now - now.getTimezoneOffset()*60000).toISOString().slice(0,16);
+    setForm(f => ({...f, datetime: local}));
+  },[]);
+
+  const showToast = (msg, isError=false) => {
+    setToast({msg, isError}); setTimeout(() => setToast(null), 3200);
+  };
+
+  const validate = () => {
+    const e = {};
+    if (!form.fullName.trim()) e.fullName='Required';
+    if (!form.idNumber.trim()) e.idNumber='Required';
+    if (!form.email.trim() || !/\S+@\S+\.\S+/.test(form.email)) e.email='Valid email required';
+    if (!form.department) e.department='Required';
+    if (!form.purpose) e.purpose='Required';
+    if (!form.datetime) e.datetime='Required';
+    if (!sig) e.sig='Please sign before submitting';
+    setErrors(e); return Object.keys(e).length===0;
+  };
+
+  const handleSubmit = () => {
+    if (!validate()) return;
+    setEntries(prev => [...prev, {...form, signature:sig, id:Date.now()}]);
+    setForm(f => ({...f, fullName:'', idNumber:'', email:'', department:'', purpose:''}));
+    setSig(null); clearSig.current && clearSig.current();
+    setErrors({}); showToast('✓ Entry recorded successfully');
+  };
+
+  const handleExport = async () => {
+    setExporting(true);
+    try { await exportToExcel(entries); showToast('📊 Excel file downloaded with signatures!'); }
+    catch(err) { showToast('Export failed. Please try again.', true); }
+    setExporting(false);
+  };
+
+  const set = (k,v) => setForm(f=>({...f,[k]:v}));
+  const err = k => errors[k] ? <div className="error-msg">{errors[k]}</div> : null;
+
+  return (
+    <div className="wrapper">
+      <div className="header">
+        <h1>Attendance <em>Register</em></h1>
+        <p>Please complete all fields and sign below</p>
+        {entries.length>0 && <div className="entries-count">● {entries.length} {entries.length===1?'entry':'entries'} recorded</div>}
+      </div>
+
+      <div className="form-card">
+        <div className="form-section-title">Personal Details</div>
+        <div className="field-grid">
+          <div className="field field-full">
+            <label>Full Name <span>*</span></label>
+            <input type="text" placeholder="e.g. Jane Smith" value={form.fullName} onChange={e=>set('fullName',e.target.value)}/>
+            {err('fullName')}
+          </div>
+          <div className="field">
+            <label>ID / Employee No. <span>*</span></label>
+            <input type="text" placeholder="e.g. EMP-00123" value={form.idNumber} onChange={e=>set('idNumber',e.target.value)}/>
+            {err('idNumber')}
+          </div>
+          <div className="field">
+            <label>Email Address <span>*</span></label>
+            <input type="email" placeholder="name@company.com" value={form.email} onChange={e=>set('email',e.target.value)}/>
+            {err('email')}
+          </div>
+        </div>
+      </div>
+
+      <div className="form-card">
+        <div className="form-section-title">Visit Details</div>
+        <div className="field-grid">
+          <div className="field">
+            <label>Department / Group <span>*</span></label>
+            <select value={form.department} onChange={e=>set('department',e.target.value)}>
+              <option value="">Select department…</option>
+              {DEPARTMENTS.map(d=><option key={d}>{d}</option>)}
+            </select>
+            {err('department')}
+          </div>
+          <div className="field">
+            <label>Purpose / Event <span>*</span></label>
+            <select value={form.purpose} onChange={e=>set('purpose',e.target.value)}>
+              <option value="">Select purpose…</option>
+              {PURPOSES.map(p=><option key={p}>{p}</option>)}
+            </select>
+            {err('purpose')}
+          </div>
+          <div className="field field-full">
+            <label>Date &amp; Time <span>*</span></label>
+            <input type="datetime-local" value={form.datetime} onChange={e=>set('datetime',e.target.value)}/>
+            {err('datetime')}
+          </div>
+        </div>
+      </div>
+
+      <div className="form-card">
+        <div className="form-section-title">Signature</div>
+        <SignaturePad onSign={setSig} clearRef={clearSig}/>
+        {err('sig')}
+      </div>
+
+      <button className="submit-btn" onClick={handleSubmit}>Record Attendance →</button>
+
+      {entries.length>0 && (
+        <div className="entries-section">
+          <div className="entries-header">
+            <div className="entries-title">Recorded Entries</div>
+            <div>
+              <button className={`export-btn${exporting?' loading':''}`} onClick={handleExport} disabled={exporting}>
+                {exporting ? '⏳ Exporting…' : '↓ Export to Excel (with signatures)'}
+              </button>
+              <div className="export-note">Opens in Excel / LibreOffice Calc</div>
+            </div>
+          </div>
+          {entries.map((e,i)=>(
+            <div className="entry-card" key={e.id}>
+              <div>
+                <div className="entry-name">{e.fullName}</div>
+                <div className="entry-meta">
+                  <span>🪪 {e.idNumber}</span>
+                  <span>📧 {e.email}</span>
+                  <span>🏢 {e.department}</span>
+                  <span>📋 {e.purpose}</span>
+                  <span>🕐 {new Date(e.datetime).toLocaleString('en-ZA')}</span>
+                </div>
+              </div>
+              <div className="entry-sig">
+                {e.signature && <img src={e.signature} alt="signature"/>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {toast && <div className={`toast show${toast.isError?' error-toast':''}`}>{toast.msg}</div>}
+    </div>
+  );
+}
+
+ReactDOM.render(<App/>, document.getElementById('root'));
+</script>
+</body>
+</html>
